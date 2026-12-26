@@ -1,0 +1,8 @@
+.build/
+build.log
+MantaNotch.app/
+.DS_Store
+qr.log
+limite.log
+cuffie.sh
+cuffie.log
