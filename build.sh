@@ -1,5 +1,6 @@
 #!/bin/bash
 # Compila MantaNotch, la installa in Applicazioni e la avvia. Uso: bash build.sh
+# Con  --pubblica  (lo usa pubblica.sh) prepara solo .build/MantaNotch.app, anche per i Mac Intel.
 set -euo pipefail
 cd "$(dirname "$0")"
 exec > >(tee build.log) 2>&1   # copia dei messaggi, utile per gli errori
@@ -13,11 +14,44 @@ if ! xcode-select -p >/dev/null 2>&1; then
   echo "Apple tools are missing: run  xcode-select --install  and try again."
   exit 1
 fi
-swift build -c release
+PUBLISH=""; [ "${1:-}" = "--pubblica" ] && PUBLISH=1
+if [ -n "$PUBLISH" ]; then
+  # Ogni compilazione può scrivere sopra la precedente: il risultato si mette subito da parte.
+  mkdir -p .build/universale
+  BINS=()
+  for ARCH in arm64 x86_64; do
+    if swift build -c release --arch $ARCH; then
+      cp "$(swift build -c release --arch $ARCH --show-bin-path)/MantaNotch" ".build/universale/$ARCH"
+      BINS+=(".build/universale/$ARCH")
+    elif [ $ARCH = arm64 ]; then
+      exit 1
+    else
+      echo "Versione per Intel non riuscita: l'app sarà solo per Mac con chip Apple."
+    fi
+  done
+else
+  swift build -c release
+  BINS=("$(swift build -c release --show-bin-path)/MantaNotch")
+fi
 APP=".build/MantaNotch.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS"
-cp "$(swift build -c release --show-bin-path)/MantaNotch" "$APP/Contents/MacOS/MantaNotch"
+lipo -create "${BINS[@]}" -output "$APP/Contents/MacOS/MantaNotch"
+# Le note per il debug contengono i percorsi delle cartelle, quindi il nome utente di chi compila.
+strip -S "$APP/Contents/MacOS/MantaNotch"
+if [ -n "$PUBLISH" ] && grep -aqF "$HOME" "$APP/Contents/MacOS/MantaNotch"; then
+  echo "Nell'app è rimasto il percorso della tua cartella utente: mi fermo prima di pubblicarla."
+  exit 1
+fi
+# Sparkle, per gli aggiornamenti. I servizi XPC servono solo alle app con sandbox: si tolgono, con i file per chi compila.
+SPARKLE="$(find .build/artifacts -type d -path '*macos*' -name Sparkle.framework | head -1)"
+[ -n "$SPARKLE" ] || { echo "Manca Sparkle: controlla la connessione e riprova. / Sparkle is missing: check your connection."; exit 1; }
+FRAMEWORK="$APP/Contents/Frameworks/Sparkle.framework"
+mkdir -p "$APP/Contents/Frameworks"
+ditto "$SPARKLE" "$FRAMEWORK"
+for EXTRA in XPCServices Headers PrivateHeaders Modules; do
+  rm -rf "$FRAMEWORK/$EXTRA" "$FRAMEWORK/Versions/B/$EXTRA"
+done
 cp Info.plist "$APP/Contents/Info.plist"
 # Numero interno, che deve crescere a ogni versione: 0.13.2 diventa 1302.
 VERSION="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Info.plist)"
@@ -26,6 +60,7 @@ BUILD="$(echo "$VERSION" | awk -F. '{ print $1 * 10000 + $2 * 100 + $3 }')"
 echo "MantaNotch $VERSION ($BUILD)"
 mkdir -p "$APP/Contents/Resources"
 cp -R Lingue/*.lproj "$APP/Contents/Resources/"   # testi delle richieste di permesso
+cp Sparkle-LICENSE.txt "$APP/Contents/Resources/"
 
 # Icona: per cambiarla sostituisci Icona.png (quadrata, meglio 1024 x 1024).
 if [ -f Icona.png ]; then
@@ -45,13 +80,25 @@ fi
 # Chi aveva creato la firma quando l'app si chiamava NotchLab può continuare a usarla.
 FIRMA="MantaNotch Firma"
 security find-certificate -c "$FIRMA" >/dev/null 2>&1 || FIRMA="NotchLab Firma"
-if security find-certificate -c "$FIRMA" >/dev/null 2>&1 \
-   && codesign --force --sign "$FIRMA" "$APP"; then
+# Dall'interno verso l'esterno: prima le parti di Sparkle, per ultima l'app.
+sign() {
+  for PART in "$FRAMEWORK/Versions/B/Autoupdate" "$FRAMEWORK/Versions/B/Updater.app" "$FRAMEWORK" "$APP"; do
+    codesign --force --sign "$1" "$PART" || return 1
+  done
+}
+if security find-certificate -c "$FIRMA" >/dev/null 2>&1 && sign "$FIRMA"; then
   echo "Firma fissa applicata. / Signed with your certificate."
 else
-  codesign --force --sign - "$APP"
+  # Con una firma provvisoria ogni aggiornamento farebbe richiedere i permessi a tutti.
+  [ -z "$PUBLISH" ] || { echo "Per pubblicare serve la firma fissa: esegui  bash firma.sh"; exit 1; }
+  sign -
   echo "Firma provvisoria: macOS può richiedere i permessi. Per evitarlo esegui  bash firma.sh"
   echo "Temporary signature: macOS may ask for permissions again. To avoid it run  bash firma.sh"
+fi
+
+if [ -n "$PUBLISH" ]; then
+  codesign --verify --strict "$APP"   # se la firma non è valida, le copie installate rifiuterebbero l'aggiornamento
+  exit 0
 fi
 
 # Una sola copia sul Mac: sostituisce quella in Applicazioni.

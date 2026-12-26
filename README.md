@@ -48,7 +48,19 @@ The song's artwork and bars, with pause and skip when you hover the right side. 
 
 ## Install
 
-You need **macOS 14 or later**. In Terminal:
+You need **macOS 14 or later**.
+
+### Ready-made app
+
+1. Download **MantaNotch.zip** from the [latest release](https://github.com/cassirc/MantaNotch/releases/latest) and open it
+2. Move **MantaNotch** to the Applications folder and open it
+3. The first time macOS blocks it, because it isn't registered with Apple. If you trust it, go to System Settings → Privacy & Security, scroll down and press **Open Anyway**
+
+Later versions arrive on their own: an alert in the notch tells you when there is one.
+
+### From source
+
+In Terminal:
 
     xcode-select --install   # first time only
     git clone https://github.com/cassirc/MantaNotch.git
@@ -63,10 +75,11 @@ If you plan to build it more than once, also run `bash firma.sh` one time: it cr
 
 No account and no analytics. Tasks, clipboard and settings stay on your Mac, in unencrypted files.
 
-Only two things leave your Mac, and only if you use them:
+Only these things leave your Mac, and you can avoid all of them:
 
 - **Song lyrics**: [lrclib.net](https://lrclib.net) receives the title, artist and duration. With lyrics off, nothing is sent
 - **Files you send** with AirDrop, QR code or LocalSend. While searching with LocalSend, your Mac's name is visible on the local network
+- **Update checks**: once a day the app reads a file on GitHub, without sending data about you. Turn them off in About and guide
 
 The bars can follow the real music. This is off by default, because macOS treats it as recording: it asks for permission and shows a purple dot. The app only measures loudness, and never saves or sends anything. It doesn't listen with Bluetooth headphones, because the AirPods controls would stop working.
 
@@ -85,11 +98,12 @@ The bars can follow the real music. This is off by default, because macOS treats
 
 ## For developers
 
-Written in Swift and SwiftUI with no external libraries. Apple's command line tools are enough to build it.
+Written in Swift and SwiftUI. The only external library is [Sparkle](https://sparkle-project.org), for updates. Apple's command line tools are enough to build it.
 
 - **Text**: in the code as `tr("italiano", "english")`. The app is in Italian if your Mac is, English otherwise. Permission prompts are in `Lingue/`
 - **Icon**: replace `Icona.png` (1024 x 1024). `Icona-piccola.png` is for tiny sizes
 - **A new section**: add a case to `HomeWidget` in `Settings.swift`, then create the view and add it in `HomeView.swift`
+- **Your own version**: in `Info.plist` change `CFBundleIdentifier` and empty `SUPublicEDKey`, or updates would replace it with the original
 
 Code comments are in Italian. The [Italian README](README.it.md) lists what each file does.
 
@@ -97,4 +111,4 @@ Code comments are in Italian. The [Italian README](README.it.md) lists what each
 
 **MantaNotch © 2026 Cassi.** [MIT](LICENSE) license: use it, change it and share it, keeping the author's name.
 
-Thanks to [LRCLIB](https://lrclib.net) for the lyrics and to [LocalSend](https://localsend.org) for its open protocol.
+Thanks to [LRCLIB](https://lrclib.net) for the lyrics, to [LocalSend](https://localsend.org) for its open protocol and to [Sparkle](https://sparkle-project.org) for updates.

@@ -1,0 +1,2 @@
+- Aggiornamenti automatici: quando esce una versione nuova compare un avviso nel notch.
+- Per spegnerli o cercarli a mano: Impostazioni, Informazioni e guida.

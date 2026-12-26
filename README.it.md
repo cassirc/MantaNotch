@@ -48,7 +48,19 @@ Copertina e barre della canzone, con pausa e salto passando il mouse a destra. Q
 
 ## Installazione
 
-Serve **macOS 14 o successivo**. Nel Terminale:
+Serve **macOS 14 o successivo**.
+
+### App pronta
+
+1. Scarica **MantaNotch.zip** dall'[ultima versione](https://github.com/cassirc/MantaNotch/releases/latest) e aprilo
+2. Sposta **MantaNotch** nella cartella Applicazioni e aprila
+3. La prima volta macOS la blocca, perché non è registrata presso Apple. Se ti fidi, vai in Impostazioni di Sistema → Privacy e sicurezza, scorri in fondo e premi **Apri comunque**
+
+Le versioni successive arrivano da sole: un avviso nel notch dice quando ce n'è una.
+
+### Dal codice
+
+Nel Terminale:
 
     xcode-select --install   # solo la prima volta
     git clone https://github.com/cassirc/MantaNotch.git
@@ -63,10 +75,11 @@ Se vuoi ricompilarla più volte, esegui una volta sola anche `bash firma.sh`: cr
 
 Non serve un account e non ci sono statistiche. Attività, appunti e impostazioni restano sul tuo Mac, in file non cifrati.
 
-Dal Mac escono solo due cose, e solo se le usi:
+Dal Mac escono solo queste cose, e si possono evitare tutte:
 
 - **I testi delle canzoni**: [lrclib.net](https://lrclib.net) riceve titolo, artista e durata. Con i testi spenti non parte niente
 - **I file che invii tu** con AirDrop, codice QR o LocalSend. Durante la ricerca con LocalSend il nome del Mac è visibile sulla rete locale
+- **La ricerca di aggiornamenti**: una volta al giorno l'app legge un file su GitHub, senza inviare dati su di te. Si spegne in Informazioni e guida
 
 Le barre possono seguire la musica vera. È un'opzione spenta di base, perché macOS la considera una registrazione: chiede il permesso e mostra un pallino viola. L'app misura solo il volume, non salva e non invia niente. Con le cuffie Bluetooth non ascolta, altrimenti i comandi degli AirPods smetterebbero di funzionare.
 
@@ -85,11 +98,12 @@ Le barre possono seguire la musica vera. È un'opzione spenta di base, perché m
 
 ## Per chi vuole modificarla
 
-È scritta in Swift e SwiftUI, senza librerie esterne, e si compila con i soli strumenti da riga di comando di Apple.
+È scritta in Swift e SwiftUI. L'unica libreria esterna è [Sparkle](https://sparkle-project.org), per gli aggiornamenti. Si compila con i soli strumenti da riga di comando di Apple.
 
 - **Testi**: sono nel codice come `tr("italiano", "english")`. L'app è in italiano se lo è il Mac, altrimenti in inglese. Le richieste di permesso sono in `Lingue/`
 - **Icona**: sostituisci `Icona.png` (1024 x 1024). `Icona-piccola.png` serve per le misure minuscole
 - **Una sezione nuova**: aggiungi un caso a `HomeWidget` in `Settings.swift`, poi crea la vista e collegala in `HomeView.swift`
+- **Una tua versione**: in `Info.plist` cambia `CFBundleIdentifier` e svuota `SUPublicEDKey`, altrimenti gli aggiornamenti la sostituirebbero con quella originale
 
 <details>
 <summary>Cosa c'è in ogni file</summary>
@@ -124,6 +138,7 @@ Le barre possono seguire la musica vera. È un'opzione spenta di base, perché m
 | `ChargeLimit.swift` | limite di carica scelto in macOS |
 | `Language.swift` | scelta della lingua |
 | `Notifier.swift` | notifiche del timer |
+| `Updates.swift` | aggiornamenti automatici |
 
 </details>
 
@@ -131,4 +146,4 @@ Le barre possono seguire la musica vera. È un'opzione spenta di base, perché m
 
 **MantaNotch © 2026 Cassi.** Licenza [MIT](LICENSE): puoi usarla, modificarla e condividerla, lasciando il nome dell'autore.
 
-Grazie a [LRCLIB](https://lrclib.net) per i testi e a [LocalSend](https://localsend.org) per il suo sistema aperto.
+Grazie a [LRCLIB](https://lrclib.net) per i testi, a [LocalSend](https://localsend.org) per il suo sistema aperto e a [Sparkle](https://sparkle-project.org) per gli aggiornamenti.

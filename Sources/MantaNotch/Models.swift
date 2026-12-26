@@ -26,6 +26,7 @@ final class AppState: ObservableObject {
     let clipboard = ClipboardModel()
     let calendar = CalendarModel()
     let notes = NotesModel()
+    let updates = UpdatesModel()
 
     var openSettings: @MainActor () -> Void = {}
     var openWelcome: @MainActor () -> Void = {}
@@ -265,6 +266,10 @@ final class AppState: ObservableObject {
             self.announce(icon, text, color: isLow ? .red : nil, seconds: 5, isImportant: true, waits: true, colorsText: isLow)
             // Cuffie scariche: basta la scritta rossa, senza bagliore.
             if !isLow { self.playEffect(.headphones(percent)) }
+        }
+        updates.onFound = { [weak self] version in
+            self?.announce("arrow.down.circle.fill", tr("MantaNotch \(version) è disponibile", "MantaNotch \(version) is available"),
+                           color: .blue, seconds: 6, isImportant: true, waits: true)
         }
         battery.onPlug = { [weak self] in
             guard let self else { return }

@@ -54,25 +54,46 @@ struct AboutSettings: View {
     @ObservedObject var state: AppState
     @ObservedObject var calendar: CalendarModel
     @ObservedObject var music: MusicModel
+    @ObservedObject var updates: UpdatesModel
     @StateObject private var permissions = PermissionsModel()
     /// Argomento aperto, uno alla volta.
     @StateObject private var topic = Local<String?>(nil)
 
     var body: some View {
+        about
         guide
         access
         facts
         thanks
     }
 
+    private var about: some View {
+        Section {
+            if updates.isReady {
+                Toggle(tr("Cerca aggiornamenti da sola", "Check for updates automatically"), isOn: $updates.isAutomatic)
+                HStack {
+                    if let version = updates.available {
+                        Text(tr("È disponibile la versione \(version)", "Version \(version) is available"))
+                    } else {
+                        Text(tr("Cerca una versione nuova adesso", "Look for a new version now")).foregroundStyle(.secondary)
+                    }
+                    Spacer(minLength: 12)
+                    Button(updates.available == nil ? tr("Cerca…", "Check…") : tr("Aggiorna…", "Update…")) { updates.check() }
+                        .disabled(!updates.canCheck)
+                }
+            } else {
+                LabeledContent(tr("Aggiornamenti automatici", "Automatic updates"), value: tr("Non attivi in questa copia", "Not active in this copy"))
+            }
+        } header: {
+            logo
+        }
+    }
+
     private var guide: some View {
         Section {
             ForEach(topics) { item in row(item) }
         } header: {
-            VStack(spacing: 28) {
-                logo
-                Text(tr("Come si usa", "How to use it")).frame(maxWidth: .infinity, alignment: .leading)
-            }
+            Text(tr("Come si usa", "How to use it"))
         } footer: {
             HStack {
                 Text(tr("Fai clic su un argomento per leggerlo.", "Click a topic to read it."))
@@ -112,8 +133,8 @@ struct AboutSettings: View {
             LabeledContent(tr("Licenza", "License"), value: tr("MIT, gratuita e a codice aperto", "MIT, free and open source"))
             LabeledContent(tr("I tuoi dati", "Your data"), value: tr("Restano su questo Mac", "Stay on this Mac"))
         } footer: {
-            Text(tr("Per trovare i testi, lrclib.net riceve titolo, artista e durata. Con LocalSend e codice QR i file vanno solo a chi scegli, sulla tua rete.",
-                    "To find lyrics, lrclib.net receives the title, artist and duration. With LocalSend and QR codes, files only go to the person you choose, on your network."))
+            Text(tr("Per trovare i testi, lrclib.net riceve titolo, artista e durata. Con LocalSend e codice QR i file vanno solo a chi scegli, sulla tua rete. Per gli aggiornamenti l'app legge una pagina su GitHub, senza inviare dati su di te.",
+                    "To find lyrics, lrclib.net receives the title, artist and duration. With LocalSend and QR codes, files only go to the person you choose, on your network. For updates the app reads a page on GitHub, without sending data about you."))
         }
     }
 
@@ -121,6 +142,7 @@ struct AboutSettings: View {
         Section {
             thank("LRCLIB", tr("I testi delle canzoni, gratis e aperti a tutti", "Song lyrics, free and open to everyone"), "https://lrclib.net")
             thank("LocalSend", tr("Il sistema aperto per inviare file tra dispositivi vicini", "The open way to send files between nearby devices"), "https://localsend.org")
+            thank("Sparkle", tr("Gli aggiornamenti automatici", "Automatic updates"), "https://sparkle-project.org")
         } header: {
             Text(tr("Ringraziamenti", "Thanks"))
         } footer: {

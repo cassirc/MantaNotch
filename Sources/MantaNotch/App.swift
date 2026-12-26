@@ -9,6 +9,7 @@ struct MantaNotchApp: App {
         MenuBarExtra("MantaNotch", systemImage: "rectangle.topthird.inset.filled") {
             Button(tr("Impostazioni…", "Settings…")) { delegate.showSettings() }
             PowerItem(state: delegate.state)
+            UpdateItem(updates: delegate.state.updates)
             Divider()
             Button(tr("Esci da MantaNotch", "Quit MantaNotch")) { NSApplication.shared.terminate(nil) }
         }
@@ -22,6 +23,18 @@ private struct PowerItem: View {
     var body: some View {
         Button(state.isOff ? tr("Riattiva il notch", "Turn the notch on") : tr("Disattiva il notch", "Turn the notch off")) {
             if state.isOff { state.turnOn() } else { state.turnOff() }
+        }
+    }
+}
+
+/// Voce del menu per gli aggiornamenti.
+private struct UpdateItem: View {
+    @ObservedObject var updates: UpdatesModel
+
+    var body: some View {
+        if updates.isReady {
+            Button(updates.available.map { tr("Aggiorna a \($0)…", "Update to \($0)…") } ?? tr("Cerca aggiornamenti…", "Check for updates…")) { updates.check() }
+                .disabled(!updates.canCheck)
         }
     }
 }
@@ -43,6 +56,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
         state.openSettings = { [weak self] in self?.showSettings() }
         state.openWelcome = { [weak self] in self?.showWelcome() }
         controller = NotchController(state: state)
+        state.updates.start()
 
         // build.sh chiude l'app con un segnale: così esce con calma e salva il timer.
         signal(SIGTERM, SIG_IGN)

@@ -1,0 +1,2 @@
+- Automatic updates: when a new version is out, an alert shows in the notch.
+- To turn them off or check by hand: Settings, About and guide.

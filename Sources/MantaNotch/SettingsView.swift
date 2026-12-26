@@ -146,7 +146,7 @@ struct SettingsView: View {
         case .timer: TimerSettings(settings: settings, stats: state.stats)
         case .clipboard: ClipboardSettings(settings: settings, clipboard: state.clipboard)
         case .notes: NotesSettings(settings: settings, notes: state.notes)
-        case .about: AboutSettings(settings: settings, state: state, calendar: state.calendar, music: state.music)
+        case .about: AboutSettings(settings: settings, state: state, calendar: state.calendar, music: state.music, updates: state.updates)
         }
     }
 }
