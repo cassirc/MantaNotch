@@ -1,0 +1,6 @@
+"NSCalendarsFullAccessUsageDescription" = "Serve per mostrare i prossimi eventi nel notch.";
+"NSRemindersFullAccessUsageDescription" = "Serve per mostrare e spuntare i promemoria nel notch.";
+"NSLocalNetworkUsageDescription" = "Serve per trovare i dispositivi vicini con LocalSend e inviare i file.";
+"NSDesktopFolderUsageDescription" = "Serve per mostrare gli screenshot appena fatti nel notch.";
+"NSAppleEventsUsageDescription" = "Serve per mostrare e controllare la musica di Spotify e Musica.";
+"NSAudioCaptureUsageDescription" = "Serve per muovere le barre a ritmo di musica. Il suono viene solo misurato, mai salvato o inviato.";

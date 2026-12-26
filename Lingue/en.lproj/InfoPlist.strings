@@ -1,0 +1,6 @@
+"NSCalendarsFullAccessUsageDescription" = "Needed to show your upcoming events in the notch.";
+"NSRemindersFullAccessUsageDescription" = "Needed to show and check off reminders in the notch.";
+"NSLocalNetworkUsageDescription" = "Needed to find nearby devices with LocalSend and send files.";
+"NSDesktopFolderUsageDescription" = "Needed to show new screenshots in the notch.";
+"NSAppleEventsUsageDescription" = "Needed to show and control music from Spotify and Music.";
+"NSAudioCaptureUsageDescription" = "Needed to move the music bars with the song. Sound is only measured, never saved or sent.";
