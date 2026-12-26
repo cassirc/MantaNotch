@@ -131,6 +131,9 @@ struct AboutSettings: View {
     private var facts: some View {
         Section {
             LabeledContent(tr("Licenza", "License"), value: tr("MIT, gratuita e a codice aperto", "MIT, free and open source"))
+            LabeledContent(tr("Codice e segnalazioni", "Code and bug reports")) {
+                if let url = URL(string: "https://github.com/cassirc/MantaNotch") { Link("GitHub", destination: url) }
+            }
             LabeledContent(tr("I tuoi dati", "Your data"), value: tr("Restano su questo Mac", "Stay on this Mac"))
         } footer: {
             Text(tr("Per trovare i testi, lrclib.net riceve titolo, artista e durata. Con LocalSend e codice QR i file vanno solo a chi scegli, sulla tua rete. Per gli aggiornamenti l'app legge una pagina su GitHub, senza inviare dati su di te.",
